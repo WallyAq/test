@@ -1,10 +1,21 @@
 from robot.api.deco import keyword
 from robot.api import logger
-from urllib.parse import urlparse
-import hashlib
 import requests
-import time
 import re
+import json
+import time
+import hashlib
+from bs4 import BeautifulSoup
+from urllib.parse import (
+    urlparse,
+    urljoin
+)
+from packaging import version
+from urllib3.exceptions import InsecureRequestWarning
+
+requests.packages.urllib3.disable_warnings(
+    InsecureRequestWarning
+)
 
 
 
@@ -286,40 +297,207 @@ def check_unsigned_updates(url, payload, signature_field="signature"):
         raise AssertionError(f"[UPDATE] Resultado inesperado: {response.status_code}")
 
 
+
 @keyword(name='Test CI/CD Pipeline Security')
-def test_cicd_pipeline_security(base_url, endpoints, sensitive_keywords=None):
+def test_cicd_pipeline_security(
+    base_url,
+    endpoints,
+    sensitive_keywords=None,
+    expected_statuses=None,
+    verify_ssl=False,
+    headers=None
+):
+
+    logger.info("[CI/CD] Iniciando análise de segurança do pipeline")
 
     if sensitive_keywords is None:
         sensitive_keywords = [
-            "token", "secret", "api_key", "password",
-            "authorization", "bearer"
+            "token",
+            "secret",
+            "api_key",
+            "password",
+            "authorization",
+            "bearer",
+            "aws_access_key",
+            "private_key",
+            "jwt",
+            "client_secret",
+            "ssh-rsa",
+            "BEGIN RSA PRIVATE KEY",
+            "BEGIN OPENSSH PRIVATE KEY",
+            "github_pat",
+            "gitlab-ci",
+            ".npmrc",
+            "_authToken"
         ]
-            
-    for endpoint in endpoints:
 
-        url = f"{base_url}{endpoint}"
+    
+    if expected_statuses is None:
+        expected_statuses = [
+            401,
+            403,
+            404
+        ]
+
+    
+    if headers is None:
+        headers = {
+            "User-Agent": "OWASP-Test-Guild/1.0"
+        }
+
+    
+    dangerous_endpoints = [
+        "/.git/config",
+        "/.env",
+        "/docker-compose.yml",
+        "/Dockerfile",
+        "/Jenkinsfile",
+        "/.github/workflows",
+        "/.gitlab-ci.yml",
+        "/azure-pipelines.yml",
+        "/package.json",
+        "/package-lock.json",
+        "/yarn.lock",
+        "/composer.json",
+        "/requirements.txt",
+        "/pom.xml",
+        "/npmrc",
+        "/.npmrc",
+        "/config.js",
+        "/swagger",
+        "/swagger.json",
+        "/openapi.json",
+        "/api-docs"
+    ]
+
+    
+    all_endpoints = list(set(endpoints + dangerous_endpoints))
+    findings = []
+
+    
+    for endpoint in all_endpoints:
+        url = f"{base_url.rstrip('/')}{endpoint}"
         logger.info(f"[CI/CD] Testando endpoint: {url}")
 
         try:
-            response = requests.get(url, timeout=10)
+
+            response = requests.get(
+                url,
+                timeout=10,
+                verify=verify_ssl,
+                headers=headers
+            )
+
         except Exception as e:
-            raise AssertionError(f"[CI/CD] Erro ao acessar {url}: {e}")
 
-        logger.info(f"[CI/CD] Status: {response.status_code}")
+            findings.append(
+                f"Erro ao acessar {url}: {e}"
+            )
+            continue
 
+        logger.info(
+            f"[CI/CD] Status: {response.status_code}"
+        )
         content = response.text.lower()
 
-       
-        if response.status_code == 200:
-            raise AssertionError(f"[CI/CD] VULNERÁVEL! Endpoint exposto sem autenticação: {url}")
+        
+        if response.status_code not in expected_statuses:
+
+            findings.append(
+                f"Endpoint potencialmente exposto: "
+                f"{url} ({response.status_code})"
+            )
 
         
         for keyword in sensitive_keywords:
-            if keyword in content:
-                raise AssertionError(f"[CI/CD] VULNERÁVEL! '{keyword}' exposto em {url}")
+            if keyword.lower() in content:
+                findings.append(
+                    f"Informação sensível encontrada "
+                    f"em {url}: {keyword}"
+                )
 
-    logger.info("[CI/CD] Pipeline seguro")
+        
+        server_headers = [
+            "server",
+            "x-powered-by",
+            "x-aspnet-version"
+        ]
+
+        for header in server_headers:
+            if header in response.headers:
+                findings.append(
+                    f"Fingerprint exposto em {url}: "
+                    f"{header} = {response.headers[header]}"
+                )
+
+        
+        security_headers = [
+            "Content-Security-Policy",
+            "X-Frame-Options",
+            "X-Content-Type-Options",
+            "Strict-Transport-Security"
+        ]
+
+        for sec_header in security_headers:
+            if sec_header not in response.headers:
+                findings.append(
+                    f"Header de segurança ausente "
+                    f"em {url}: {sec_header}"
+                )
+
+        
+        ci_indicators = [
+            "jenkins",
+            "github actions",
+            "gitlab runner",
+            "teamcity",
+            "circleci",
+            "azure pipelines"
+        ]
+
+        for indicator in ci_indicators:
+            if indicator in content:
+                findings.append(
+                    f"Tecnologia CI/CD identificada "
+                    f"em {url}: {indicator}"
+                )
+
+        
+        exposed_patterns = [
+            r'AKIA[0-9A-Z]{16}',  
+            r'ghp_[A-Za-z0-9]{36}',  
+            r'-----BEGIN PRIVATE KEY-----',
+            r'-----BEGIN RSA PRIVATE KEY-----',
+            r'eyJ[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+'
+        ]
+
+        for pattern in exposed_patterns:
+            matches = re.findall(
+                pattern,
+                response.text
+            )
+            if matches:
+                findings.append(
+                    f"Possível segredo/token exposto "
+                    f"em {url}: {matches[0][:30]}"
+                )
+
+    
+    if findings:
+        logger.warn("[CI/CD] RISCOS IDENTIFICADOS:")
+        for finding in findings:
+            logger.warn(f"[CI/CD] {finding}")
+        raise AssertionError(
+            f"[CI/CD] "
+            f"{len(findings)} riscos encontrados"
+        )
+    
+    logger.info(
+        "[CI/CD] Nenhuma exposição crítica detectada"
+    )
     return True
+
+
 
 
 
@@ -462,180 +640,538 @@ def validate_workflow_enforcement(url, method="GET", payload=None, expected_stat
  
 @keyword(name='Check Dependency Vulnerabilities')
 def check_dependency_vulnerabilities(url):
-    logger.info(f"[DEPS] Verificando dependências em: {url}")
 
-    try:
-        response = requests.get(url, timeout=10)
-    except Exception as e:
-        raise AssertionError(f"[DEPS] Erro: {e}")
+    logger.info(f"[DEPS] Iniciando análise de dependências em: {url}")
 
-    headers = response.headers
-    content = response.text.lower()
+    findings = []
 
-    indicators = []
-
-    
-    if "x-powered-by" in headers:
-        indicators.append(headers["x-powered-by"])
-
-    if "server" in headers:
-        indicators.append(headers["server"])
+    headers_to_check = [
+        "Server",
+        "X-Powered-By",
+        "X-AspNet-Version",
+        "X-Generator"
+    ]
 
     tech_patterns = {
-        "AngularJS": "angular",
-        "jQuery": "jquery",
-        "Express": "express",
-        "Bootstrap": "bootstrap"
+        "AngularJS": r"angular(\.min)?\.js",
+        "React": r"react(\.min)?\.js",
+        "Vue.js": r"vue(\.min)?\.js",
+        "jQuery": r"jquery[-\.]([0-9\.]+)?",
+        "Bootstrap": r"bootstrap(\.min)?\.(css|js)",
+        "Express": r"express",
+        "Laravel": r"laravel",
+        "Django": r"django",
+        "Flask": r"flask",
+        "Next.js": r"_next",
+        "Nuxt.js": r"_nuxt",
+        "WordPress": r"wp-content",
+        "Drupal": r"drupal",
+        "ASP.NET": r"asp.net",
     }
 
-    for tech, pattern in tech_patterns.items():
-        if pattern in content:
-            indicators.append(tech)
+    sensitive_files = [
+        "/package.json",
+        "/package-lock.json",
+        "/yarn.lock",
+        "/composer.json",
+        "/requirements.txt",
+        "/pom.xml",
+        "/Gemfile",
+        "/webpack.config.js",
+        "/.env",
+        "/config.js"
+    ]
 
-    if indicators:
-        logger.warn(f"[DEPS] POSSÍVEIS DEPENDÊNCIAS DETECTADAS: {indicators}")
-        raise AssertionError(f"[DEPS] POSSÍVEL RISCO! Dependências expostas: {indicators}")
+    vulnerable_versions = {
+        "jquery": ["1.", "2."],
+        "angular": ["1."],
+        "bootstrap": ["3."]
+    }
 
-    logger.info("[DEPS] Nenhuma dependência exposta detectada")
+    try:
+        response = requests.get(url, timeout=10, verify=False)
+
+    except Exception as e:
+        raise AssertionError(f"[DEPS] Erro ao acessar alvo: {e}")
+
+    html = response.text.lower()
+    headers = response.headers
+
+    for header in headers_to_check:
+        if header in headers:
+            findings.append(f"Header exposto: {header} = {headers[header]}")
+    
+    soup = BeautifulSoup(html, "html.parser")
+
+    scripts = soup.find_all("script", src=True)
+    styles = soup.find_all("link", href=True)
+
+    assets = []
+
+    for script in scripts:
+        assets.append(script["src"])
+
+    for style in styles:
+        assets.append(style["href"])
+
+    
+    for asset in assets:
+        asset_lower = asset.lower()
+
+        for tech, pattern in tech_patterns.items():
+
+            if re.search(pattern, asset_lower):
+                findings.append(f"Tecnologia detectada: {tech}")
+
+                for vuln_tech, versions in vulnerable_versions.items():
+                    if vuln_tech in asset_lower:
+
+                        for version in versions:
+                            if version in asset_lower:
+                                findings.append(
+                                    f"VERSÃO POSSIVELMENTE VULNERÁVEL: {asset}"
+                                )
+    for file in sensitive_files:
+        try:
+            file_url = url.rstrip("/") + file
+            r = requests.get(file_url, timeout=5)
+            if r.status_code == 200:
+                findings.append(
+                    f"Arquivo sensível acessível: {file}"
+                )
+        except:
+            pass
+    security_headers = [
+        "Content-Security-Policy",
+        "X-Frame-Options",
+        "X-Content-Type-Options",
+        "Strict-Transport-Security"
+    ]
+    for header in security_headers:
+
+        if header not in headers:
+            findings.append(
+                f"Header de segurança ausente: {header}"
+            )
+    if findings:
+        logger.warn("[DEPS] POSSÍVEIS RISCOS ENCONTRADOS:")
+
+        for item in findings:
+            logger.warn(f" - {item}")
+
+        raise AssertionError(
+            f"[DEPS] Foram encontrados {len(findings)} possíveis riscos"
+        )
+    logger.info("[DEPS] Nenhuma vulnerabilidade detectada")
     return True
-# mais amplo
 
 
 @keyword(name='Validate Component Version')
 def validate_component_version(url):
-    logger.info(f"[VERSION] Analisando componentes em: {url}")
 
-    try:
-        response = requests.get(url, timeout=10)
-    except Exception as e:
-        raise AssertionError(f"[VERSION] Erro: {e}")
-
-    headers = response.headers
-    content = response.text.lower()
+    logger.info(f"[VERSION] Iniciando análise de componentes: {url}")
 
     findings = []
-
-    if "server" in headers:
-        findings.append(headers["server"])
-
-    if "x-powered-by" in headers:
-        findings.append(headers["x-powered-by"])
+    vulnerable_findings = []
 
     
-    version_patterns = [
-        r"(angular[\s\-]?js?[\s\-]?\d+\.\d+\.\d+)",
-        r"(jquery[\s\-]?\d+\.\d+\.\d+)",
-        r"(bootstrap[\s\-]?\d+\.\d+\.\d+)",
-        r"(express[\s\-]?\d+\.\d+\.\d+)",
+    tech_patterns = {
+        "jQuery": r"jquery[-\.]?(\d+\.\d+\.\d+)",
+        "AngularJS": r"angular(?:\.min)?\.js",
+        "Bootstrap": r"bootstrap[-\.]?(\d+\.\d+\.\d+)",
+        "React": r"react(?:\.production)?(?:\.min)?\.js",
+        "Vue": r"vue(?:\.min)?\.js",
+        "Ember": r"ember(?:\.min)?\.js",
+        "Lodash": r"lodash(?:\.min)?\.js",
+        "MomentJS": r"moment(?:\.min)?\.js",
+        "Next.js": r"_next",
+        "Nuxt.js": r"_nuxt",
+        "TailwindCSS": r"tailwind",
+    }
+
+    
+    vulnerable_versions = {
+        "jquery": ["1.", "2."],
+        "angular": ["1."],
+        "bootstrap": ["3."],
+        "lodash": ["4.17.15", "4.17.19"],
+        "moment": ["2.19.", "2.20."]
+    }
+
+    try:
+
+        response = requests.get(
+            url,
+            timeout=10,
+            verify=False,
+            headers={
+                "User-Agent": "Mozilla/5.0"
+            }
+        )
+
+    except Exception as e:
+        raise AssertionError(f"[VERSION] Erro na requisição: {e}")
+
+    headers = response.headers
+    html = response.text.lower()
+
+    
+    fingerprint_headers = [
+        "Server",
+        "X-Powered-By",
+        "X-AspNet-Version",
+        "Via"
     ]
 
-    for pattern in version_patterns:
-        match = re.findall(pattern, content)
-        if match:
-            findings.extend(match)
+    for header in fingerprint_headers:
 
+        if header in headers:
 
-    weak_versions = [
-        "jquery 1.", 
-        "angular 1.", 
-        "bootstrap 3."
+            findings.append(
+                f"{header}: {headers[header]}"
+            )
+
+    
+    soup = BeautifulSoup(html, "html.parser")
+
+    js_files = []
+
+    for script in soup.find_all("script", src=True):
+
+        src = script["src"]
+
+        full_url = urljoin(url, src)
+
+        js_files.append(full_url)
+
+    
+    for js in js_files:
+
+        logger.info(f"[VERSION] Analisando JS: {js}")
+
+        try:
+
+            js_response = requests.get(
+                js,
+                timeout=5,
+                verify=False
+            )
+
+            js_content = js_response.text.lower()
+
+        except:
+            continue
+
+        
+        for tech, pattern in tech_patterns.items():
+            matches = re.findall(pattern, js)
+            if matches:
+
+                findings.append(
+                    f"{tech} detectado em {js}"
+                )
+
+                
+                for version in matches:
+
+                    findings.append(
+                        f"{tech} versão detectada: {version}"
+                    )
+
+                    
+                    for weak in vulnerable_versions:
+                        if weak.lower() in tech.lower():
+                            weak_versions = vulnerable_versions[weak]
+                            for weak_version in weak_versions:
+                                if version.startswith(weak_version):
+                                    vulnerable_findings.append(
+                                        f"{tech} versão vulnerável: {version}"
+                                    )
+
+        
+        inline_versions = re.findall(
+            r"(?:version|v=|ver=)[\"'=:\s]?(\d+\.\d+\.\d+)",
+            js_content
+        )
+
+        for version in inline_versions:
+
+            findings.append(
+                f"Versão encontrada no JS: {version}"
+            )
+
+    
+    manifest_files = [
+        "/package.json",
+        "/package-lock.json",
+        "/yarn.lock",
+        "/composer.json",
+        "/requirements.txt",
+        "/pom.xml"
     ]
 
-    for item in findings:
-        for weak in weak_versions:
-            if weak in item.lower():
-                raise AssertionError(f"[VERSION] VULNERÁVEL! Versão fraca detectada: {item}")
+    for manifest in manifest_files:
+        manifest_url = url.rstrip("/") + manifest
 
+        try:
+
+            r = requests.get(
+                manifest_url,
+                timeout=5,
+                verify=False
+            )
+
+            if r.status_code == 200:
+
+                findings.append(
+                    f"Manifest exposto: {manifest}"
+                )
+
+        except:
+            pass
+
+    
+    cdn_patterns = [
+        "cdnjs.cloudflare.com",
+        "unpkg.com",
+        "jsdelivr.net",
+        "googleapis.com"
+    ]
+
+    for js in js_files:
+        for cdn in cdn_patterns:
+            if cdn in js:
+                findings.append(
+                    f"Dependência CDN detectada: {js}"
+                )
+
+    
+    if vulnerable_findings:
+        logger.warn("[VERSION] COMPONENTES VULNERÁVEIS:")
+        for vuln in vulnerable_findings:
+            logger.warn(vuln)
+        raise AssertionError(
+            f"[VERSION] {len(vulnerable_findings)} componentes vulneráveis detectados"
+        )
+
+    
     if findings:
-        logger.warn(f"[VERSION] Componentes detectados: {findings}")
+        logger.info("[VERSION] COMPONENTES DETECTADOS:")
+        for item in findings:
+            logger.info(item)
         return True
 
     logger.info("[VERSION] Nenhum componente identificado")
     return True
-# mais amplo
 
 
 @keyword(name='Scan Known CVEs')
 def scan_known_cves(url):
 
-    logger.info(f"[CVE] Escaneando: {url}")
+    logger.info(f"[CVE] Iniciando análise dinâmica de CVEs em: {url}")
+
+    detected_components = []
+    vulnerabilities = []
+
+    tech_patterns = {
+        "jquery": r"jquery[-\.]?(\d+\.\d+\.\d+)",
+        "bootstrap": r"bootstrap[-\.]?(\d+\.\d+\.\d+)",
+        "lodash": r"lodash[-\.]?(\d+\.\d+\.\d+)",
+        "moment": r"moment[-\.]?(\d+\.\d+\.\d+)",
+        "vue": r"vue[-\.]?(\d+\.\d+\.\d+)",
+        "react": r"react[-\.]?(\d+\.\d+\.\d+)",
+    }
 
     try:
-        response = requests.get(url, timeout=10)
+
+        response = requests.get(
+            url,
+            timeout=10,
+            verify=False,
+            headers={
+                "User-Agent": "Mozilla/5.0"
+            }
+        )
+
     except Exception as e:
-        raise AssertionError(f"[CVE] Erro: {e}")
+        raise AssertionError(f"[CVE] Erro ao acessar alvo: {e}")
 
-    content = response.text.lower()
-    headers = response.headers
+    html = response.text.lower()
 
-    detected = {}
-    findings = []
+    soup = BeautifulSoup(html, "html.parser")
 
-    patterns = {
-        "jquery": r"jquery[\s\-]?(\d+\.\d+\.\d+)",
-        "angular": r"angular[\s\-]?(\d+\.\d+\.\d+)",
-        "bootstrap": r"bootstrap[\s\-]?(\d+\.\d+\.\d+)"
-    }
+    js_assets = []
 
-    for tech, pattern in patterns.items():
-        match = re.findall(pattern, content)
-        if match:
-            detected[tech] = match[0]
+    for script in soup.find_all("script", src=True):
+        src = script["src"]
+        full_url = urljoin(url, src)
+        js_assets.append(full_url)
 
-    if "x-powered-by" in headers:
-        detected["x-powered-by"] = headers["x-powered-by"]
-
-    cve_db = {
-        "jquery": {
-            "1.": "CVE-2015-9251 (XSS)"
-        },
-        "angular": {
-            "1.": "CVE-2018-12386 (Sandbox bypass)"
-        },
-        "bootstrap": {
-            "3.": "CVE-2019-8331 (XSS)"
-        }
-    }
-
-    
-    for tech, version in detected.items():
-        for weak, cve in cve_db.get(tech, {}).items():
-            if weak in version:
-                findings.append(f"{tech} {version} → {cve}")
-
-    if findings:
-        raise AssertionError(f"[CVE] VULNERÁVEL! CVEs detectadas: {findings}")
-
-    if detected:
-        logger.info(f"[CVE] Tecnologias detectadas: {detected}")
-        return True
-
-    logger.info("[CVE] Nenhuma tecnologia identificada")
-    return True
-
-@keyword(name='Test SSRF Internal Access')
-def test_ssrf_internal_access(url, param_name):
-
-    internal_payloads = [
-        "http://127.0.0.1",
-        "http://localhost",
-        "http://169.254.169.254"  # metadata cloud
-    ]
-
-    for payload in internal_payloads:
-
-        params = {param_name: payload}
-        logger.info(f"[SSRF-INT] Payload: {payload}")
+    for js_url in js_assets:
+        logger.info(f"[CVE] Analisando asset JS: {js_url}")
 
         try:
-            response = requests.get(url, params=params, timeout=10)
+
+            js_response = requests.get(
+                js_url,
+                timeout=5,
+                verify=False
+            )
+
+            js_content = js_response.text.lower()
+
+        except:
+            continue
+
+        for tech, pattern in tech_patterns.items():
+
+            matches = re.findall(pattern, js_url.lower())
+
+            if not matches:
+                matches = re.findall(pattern, js_content)
+
+            if matches:
+                detected_version = matches[0]
+                component = {
+                    "technology": tech,
+                    "version": detected_version,
+                    "source": js_url
+                }
+
+                detected_components.append(component)
+
+    manifests = [
+        "/package.json",
+        "/package-lock.json",
+        "/yarn.lock",
+        "/composer.json",
+        "/requirements.txt",
+        "/pom.xml"
+    ]
+
+    for manifest in manifests:
+        manifest_url = url.rstrip("/") + manifest
+
+        try:
+
+            r = requests.get(
+                manifest_url,
+                timeout=5,
+                verify=False
+            )
+
+            if r.status_code == 200:
+                logger.warn(
+                    f"[CVE] Manifest exposto: {manifest}"
+                )
+
+        except:
+            pass
+
+    for component in detected_components:
+
+        tech = component["technology"]
+        detected_version = component["version"]
+
+        logger.info(
+            f"[CVE] Consultando CVEs para {tech} {detected_version}"
+        )
+
+        try:
+
+            osv_url = "https://api.osv.dev/v1/query"
+
+            payload = {
+                "package": {
+                    "name": tech,
+                    "ecosystem": "npm"
+                },
+                "version": detected_version
+            }
+
+            api_response = requests.post(
+                osv_url,
+                json=payload,
+                timeout=15
+            )
+
+            if api_response.status_code != 200:
+                continue
+            data = api_response.json()
+
         except Exception as e:
-            raise AssertionError(f"[SSRF-INT] Erro: {e}")
+            logger.warn(
+                f"[CVE] Erro ao consultar API OSV: {e}"
+            )
+            continue
 
-        if response.status_code == 200:
-            raise AssertionError(f"[SSRF-INT] VULNERÁVEL! Acesso interno permitido: {payload}")
+        vulns = data.get("vulns", [])
+        if not vulns:
+            continue
 
-    logger.info("[SSRF-INT] Seguro")
+        for vuln in vulns:
+            vuln_id = vuln.get("id", "UNKNOWN")
+            summary = vuln.get(
+                "summary",
+                "Sem descrição"
+            )
+
+            severity = "UNKNOWN"
+            severity_data = vuln.get("severity", [])
+
+            if severity_data:
+                severity = severity_data[0].get(
+                    "score",
+                    "UNKNOWN"
+                )
+
+            affected_ranges = []
+            affected = vuln.get("affected", [])
+
+            for item in affected:
+                ranges = item.get("ranges", [])
+
+                for r in ranges:
+                    events = r.get("events", [])
+                    affected_ranges.extend(events)
+
+            vulnerabilities.append({
+                "technology": tech,
+                "version": detected_version,
+                "cve": vuln_id,
+                "summary": summary,
+                "severity": severity,
+                "source": component["source"],
+                "ranges": affected_ranges
+            })
+
+    if detected_components:
+        logger.info("[CVE] COMPONENTES DETECTADOS:")
+        for comp in detected_components:
+            logger.info(
+                f"{comp['technology']} "
+                f"{comp['version']} "
+                f"({comp['source']})"
+            )
+
+    if vulnerabilities:
+        logger.warn("[CVE] VULNERABILIDADES ENCONTRADAS:")
+        for vuln in vulnerabilities:
+            logger.warn(
+                f"""
+[CVE]
+Tecnologia : {vuln['technology']}
+Versão     : {vuln['version']}
+CVE        : {vuln['cve']}
+Severity   : {vuln['severity']}
+Resumo     : {vuln['summary']}
+Source     : {vuln['source']}
+"""
+            )
+        raise AssertionError(
+            f"[CVE] {len(vulnerabilities)} vulnerabilidades encontradas"
+        )
+    logger.info("[CVE] Nenhuma CVE detectada")
     return True
 
 @keyword(name='Test SSRF External Callback')
@@ -686,32 +1222,159 @@ def validate_url_input_sanitization(url, param_name):
     return True
 
 @keyword(name='Validate Security Logging')
-def validate_security_logging(action_url, log_url, payload=None):
+def validate_security_logging(
+    action_url,
+    log_url,
+    payload=None,
+    method="POST",
+    wait_time=3,
+    required_keywords=None,
+    forbidden_keywords=None,
+    expected_status_codes=None
+):
 
-    logger.info(f"[LOG] Executando ação para gerar log: {action_url}")
+    logger.info("[LOG] Iniciando validação de logging de segurança")
+
+    if required_keywords is None:
+        required_keywords = [
+            "login",
+            "failed",
+            "unauthorized",
+            "error",
+            "invalid",
+            "forbidden",
+            "blocked",
+            "authentication"
+        ]
+
+    if forbidden_keywords is None:
+        forbidden_keywords = [
+            "password",
+            "token",
+            "secret",
+            "api_key"
+        ]
+
+    if expected_status_codes is None:
+        expected_status_codes = [200, 201, 401, 403]
+
+    logger.info(f"[LOG] Executando ação em: {action_url}")
 
     try:
-        requests.post(action_url, json=payload, timeout=10)
-    except Exception as e:
-        raise AssertionError(f"[LOG] Erro ao executar ação: {e}")
 
-    time.sleep(2)  # tempo para log ser registrado
+        if method.upper() == "POST":
+            action_response = requests.post(
+                action_url,
+                json=payload,
+                timeout=10,
+                verify=False
+            )
+
+        else:
+            action_response = requests.get(
+                action_url,
+                params=payload,
+                timeout=10,
+                verify=False
+            )
+
+    except Exception as e:
+        raise AssertionError(
+            f"[LOG] Erro ao executar ação: {e}"
+        )
+
+    logger.info(
+        f"[LOG] Status da ação: {action_response.status_code}"
+    )
+
+    if action_response.status_code not in expected_status_codes:
+        raise AssertionError(
+            f"[LOG] Resposta inesperada da aplicação: "
+            f"{action_response.status_code}"
+        )
+
+    
+    logger.info(
+        f"[LOG] Aguardando {wait_time}s para geração dos logs"
+    )
+
+    time.sleep(wait_time)
+    logger.info(f"[LOG] Consultando logs em: {log_url}")
 
     try:
-        response = requests.get(log_url, timeout=10)
+        log_response = requests.get(
+            log_url,
+            timeout=10,
+            verify=False
+        )
+
     except Exception as e:
-        raise AssertionError(f"[LOG] Erro ao consultar logs: {e}")
+        raise AssertionError(
+            f"[LOG] Erro ao consultar logs: {e}"
+        )
 
-    content = response.text.lower()
+    logger.info(
+        f"[LOG] Status do endpoint de logs: "
+        f"{log_response.status_code}"
+    )
 
-    keywords = ["login", "error", "fail", "unauthorized"]
+    if log_response.status_code != 200:
+        raise AssertionError(
+            "[LOG] Endpoint de logs inacessível"
+        )
 
-    if not any(k in content for k in keywords):
-        raise AssertionError("[LOG] VULNERÁVEL! Nenhum log relevante encontrado")
+    content = log_response.text.lower()
 
-    logger.info("[LOG] Logging ativo")
+    
+    found_keywords = []
+
+    for keyword in required_keywords:
+        if keyword.lower() in content:
+            found_keywords.append(keyword)
+
+    
+    if not found_keywords:
+        raise AssertionError(
+            "[LOG] VULNERÁVEL! "
+            "Nenhum evento de segurança foi registrado"
+        )
+    sensitive_exposed = []
+
+    for keyword in forbidden_keywords:
+        if keyword.lower() in content:
+            sensitive_exposed.append(keyword)
+
+    
+    if sensitive_exposed:
+        raise AssertionError(
+            f"[LOG] VULNERÁVEL! "
+            f"Dados sensíveis expostos em logs: "
+            f"{sensitive_exposed}"
+        )
+
+    
+    log_patterns = [
+        r'ip',
+        r'user',
+        r'email',
+        r'failed',
+        r'unauthorized',
+        r'403',
+        r'401'
+    ]
+    evidence_found = []
+
+    for pattern in log_patterns:
+        if re.search(pattern, content, re.IGNORECASE):
+            evidence_found.append(pattern)
+    logger.info("[LOG] Evidências encontradas nos logs:")
+
+    for evidence in evidence_found:
+        logger.info(f"[LOG] - {evidence}")
+    logger.info(
+        "[LOG] Logging de segurança validado com sucesso"
+    )
     return True
-    # melhorar logica
 
 @keyword(name='Check Log for Failed Logins')
 def check_log_for_failed_logins(login_url, log_url, email, wrong_password):
@@ -1044,7 +1707,7 @@ def validate_session_management(login_url, protected_url, payload):
 
     token = None
 
-    # tenta extrair token
+
     try:
         token = login_response.json().get("token")
     except:
@@ -1055,13 +1718,13 @@ def validate_session_management(login_url, protected_url, payload):
 
     headers = {"Authorization": f"Bearer {token}"}
 
-    # acesso válido
+   
     response_valid = requests.get(protected_url, headers=headers, timeout=10)
 
     if response_valid.status_code != 200:
         raise AssertionError("[SESSION] Token válido não funcionou")
 
-    # 🚨 simular logout (token inválido)
+    
     headers_invalid = {"Authorization": "Bearer invalidtoken"}
 
     response_invalid = requests.get(protected_url, headers=headers_invalid, timeout=10)
