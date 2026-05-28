@@ -1,30 +1,30 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<robot generator="Robot 7.4.2 (Python 3.12.10 on win32)" generated="2026-05-22T13:20:17.245720" rpa="false" schemaversion="5">
+<robot generator="Robot 7.4.2 (Python 3.12.10 on win32)" generated="2026-05-28T14:14:57.238117" rpa="false" schemaversion="5">
 <suite id="s1" name="Test" source="C:\Users\walla\OneDrive\Área de Trabalho\test\test\test.robot">
 <test id="s1-t1" name="CT01 - Validar HTTPS" line="26">
 <kw name="Should Use HTTPS" owner="Security Library">
-<msg time="2026-05-22T13:20:18.171922" level="FAIL">[HTTPS] VULNERÁVEL! Usa http</msg>
+<msg time="2026-05-28T14:14:58.724399" level="FAIL">[HTTPS] VULNERÁVEL! Usa http</msg>
 <arg>${BASE_URL}</arg>
-<status status="FAIL" start="2026-05-22T13:20:17.663941" elapsed="0.509984">[HTTPS] VULNERÁVEL! Usa http</status>
+<status status="FAIL" start="2026-05-28T14:14:58.248752" elapsed="0.477801">[HTTPS] VULNERÁVEL! Usa http</status>
 </kw>
 <tag>cryptographic</tag>
-<status status="FAIL" start="2026-05-22T13:20:17.661939" elapsed="0.512992">[HTTPS] VULNERÁVEL! Usa http</status>
+<status status="FAIL" start="2026-05-28T14:14:58.246751" elapsed="0.480812">[HTTPS] VULNERÁVEL! Usa http</status>
 </test>
 <test id="s1-t2" name="CT02 - Testar SQL Injection" line="32">
 <kw name="Explorar SQL Injection" owner="Security Library">
-<msg time="2026-05-22T13:20:18.179106" level="INFO">[SQLi] URL: http://localhost:3000/rest/user/login</msg>
-<msg time="2026-05-22T13:20:18.179106" level="INFO">[SQLi] Payload: {'email': "' OR 1=1--", 'password': 'teste'}</msg>
-<msg time="2026-05-22T13:20:19.144014" level="INFO">[SQLi] Status: 200</msg>
-<msg time="2026-05-22T13:20:19.144014" level="INFO">[SQLi] Resposta: {"authentication":{"token":"eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJzdGF0dXMiOiJzdWNjZXNzIiwiZGF0YSI6eyJpZCI6MSwidXNlcm5hbWUiOiIiLCJlbWFpbCI6ImFkbWluQGp1aWNlLXNoLm9wIiwicGFzc3dvcmQiOiIwMTkyMDIzYTdiYmQ3MzI1MDUxNmYwNjlkZjE4YjUwMCIsInJvbGUiOiJhZG1pbiIsImRlbHV4ZVRva2VuIjoiIiwibGFzdExvZ2luSXAiOiIiLCJwcm9</msg>
-<msg time="2026-05-22T13:20:19.145013" level="FAIL">[SQLi] VULNERÁVEL! Login bypass detectado.</msg>
+<msg time="2026-05-28T14:14:58.730063" level="INFO">[SQLi] URL: http://localhost:3000/rest/user/login</msg>
+<msg time="2026-05-28T14:14:58.730063" level="INFO">[SQLi] Payload: {'email': "' OR 1=1--", 'password': 'teste'}</msg>
+<msg time="2026-05-28T14:14:59.052371" level="INFO">[SQLi] Status: 200</msg>
+<msg time="2026-05-28T14:14:59.052371" level="INFO">[SQLi] Resposta: {"authentication":{"token":"eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJzdGF0dXMiOiJzdWNjZXNzIiwiZGF0YSI6eyJpZCI6MSwidXNlcm5hbWUiOiIiLCJlbWFpbCI6ImFkbWluQGp1aWNlLXNoLm9wIiwicGFzc3dvcmQiOiIwMTkyMDIzYTdiYmQ3MzI1MDUxNmYwNjlkZjE4YjUwMCIsInJvbGUiOiJhZG1pbiIsImRlbHV4ZVRva2VuIjoiIiwibGFzdExvZ2luSXAiOiIiLCJwcm9</msg>
+<msg time="2026-05-28T14:14:59.052371" level="FAIL">[SQLi] VULNERÁVEL! Login bypass detectado.</msg>
 <arg>${BASE_URL}</arg>
 <arg>${LOGIN}</arg>
 <arg>${SQLI_EMAIL}</arg>
 <arg>${SQLI_PASS}</arg>
-<status status="FAIL" start="2026-05-22T13:20:18.178110" elapsed="0.966903">[SQLi] VULNERÁVEL! Login bypass detectado.</status>
+<status status="FAIL" start="2026-05-28T14:14:58.730063" elapsed="0.323320">[SQLi] VULNERÁVEL! Login bypass detectado.</status>
 </kw>
 <tag>injection</tag>
-<status status="FAIL" start="2026-05-22T13:20:18.177119" elapsed="0.968899">[SQLi] VULNERÁVEL! Login bypass detectado.</status>
+<status status="FAIL" start="2026-05-28T14:14:58.728552" elapsed="0.325835">[SQLi] VULNERÁVEL! Login bypass detectado.</status>
 </test>
 <test id="s1-t3" name="CT03 - Testar LDAP Injection" line="41">
 <kw name="Test LDAP Injection" owner="Security Library">
@@ -32,125 +32,125 @@
 <arg>${LOGIN}</arg>
 <arg>${LDAP_USER}</arg>
 <arg>${LDAP_PASS}</arg>
-<status status="PASS" start="2026-05-22T13:20:19.153759" elapsed="0.455281"/>
+<status status="PASS" start="2026-05-28T14:14:59.058907" elapsed="0.108595"/>
 </kw>
 <tag>injection</tag>
-<status status="PASS" start="2026-05-22T13:20:19.152247" elapsed="0.456793"/>
+<status status="PASS" start="2026-05-28T14:14:59.057387" elapsed="0.111115"/>
 </test>
 <test id="s1-t4" name="CT04 - Testar NoSQL Injection" line="50">
 <kw name="Test NoSQL Injection" owner="Security Library">
-<msg time="2026-05-22T13:20:19.783487" level="FAIL">[NoSQL] Inesperado: 500</msg>
+<msg time="2026-05-28T14:14:59.243365" level="FAIL">[NoSQL] Inesperado: 500</msg>
 <arg>${BASE_URL}</arg>
 <arg>${LOGIN}</arg>
-<status status="FAIL" start="2026-05-22T13:20:19.611570" elapsed="0.173494">[NoSQL] Inesperado: 500</status>
+<status status="FAIL" start="2026-05-28T14:14:59.171040" elapsed="0.073320">[NoSQL] Inesperado: 500</status>
 </kw>
 <tag>injection</tag>
-<status status="FAIL" start="2026-05-22T13:20:19.610555" elapsed="0.177067">[NoSQL] Inesperado: 500</status>
+<status status="FAIL" start="2026-05-28T14:14:59.170020" elapsed="0.075850">[NoSQL] Inesperado: 500</status>
 </test>
 <test id="s1-t5" name="CT05 - Testar Command Injection" line="57">
 <kw name="Create List" owner="BuiltIn">
-<msg time="2026-05-22T13:20:19.796205" level="INFO">@{payloads} = [ ;cat /etc/passwd | &amp;&amp; whoami | | id ]</msg>
+<msg time="2026-05-28T14:14:59.253939" level="INFO">@{payloads} = [ ;cat /etc/passwd | &amp;&amp; whoami | | id ]</msg>
 <var>@{payloads}</var>
 <arg>;cat /etc/passwd</arg>
 <arg>&amp;&amp; whoami</arg>
 <arg>| id</arg>
 <doc>Returns a list containing given items.</doc>
-<status status="PASS" start="2026-05-22T13:20:19.795205" elapsed="0.001000"/>
+<status status="PASS" start="2026-05-28T14:14:59.252943" elapsed="0.000996"/>
 </kw>
 <kw name="Test Command Injection" owner="Security Library">
-<msg time="2026-05-22T13:20:19.798215" level="INFO">[CMD] Payload: ;cat /etc/passwd</msg>
-<msg time="2026-05-22T13:20:19.915782" level="INFO">[CMD] Payload: &amp;&amp; whoami</msg>
-<msg time="2026-05-22T13:20:20.028656" level="INFO">[CMD] Payload: | id</msg>
-<msg time="2026-05-22T13:20:20.307619" level="INFO">[CMD] Seguro</msg>
+<msg time="2026-05-28T14:14:59.255942" level="INFO">[CMD] Payload: ;cat /etc/passwd</msg>
+<msg time="2026-05-28T14:14:59.326577" level="INFO">[CMD] Payload: &amp;&amp; whoami</msg>
+<msg time="2026-05-28T14:14:59.424504" level="INFO">[CMD] Payload: | id</msg>
+<msg time="2026-05-28T14:14:59.942969" level="INFO">[CMD] Seguro</msg>
 <arg>${BASE_URL}${SEARCH}</arg>
 <arg>q</arg>
 <arg>${payloads}</arg>
 <arg>;sleep 5</arg>
-<status status="PASS" start="2026-05-22T13:20:19.797206" elapsed="0.511417"/>
+<status status="PASS" start="2026-05-28T14:14:59.254940" elapsed="0.688029"/>
 </kw>
 <tag>injection</tag>
-<status status="PASS" start="2026-05-22T13:20:19.792679" elapsed="0.517948"/>
+<status status="PASS" start="2026-05-28T14:14:59.250936" elapsed="0.693034"/>
 </test>
 <test id="s1-t6" name="CT06 - Validar Exposição de Dados" line="72">
 <kw name="Validate Sensitive Data Exposure" owner="Security Library">
 <arg>${BASE_URL}${PRODUCTS}</arg>
-<status status="PASS" start="2026-05-22T13:20:20.313663" elapsed="0.106280"/>
+<status status="PASS" start="2026-05-28T14:14:59.946491" elapsed="0.178089"/>
 </kw>
 <tag>crypto</tag>
-<status status="PASS" start="2026-05-22T13:20:20.312664" elapsed="0.108814"/>
+<status status="PASS" start="2026-05-28T14:14:59.944972" elapsed="0.180165"/>
 </test>
 <test id="s1-t7" name="CT07 - Testar Rate Limiting" line="78">
 <kw name="Test Rate Limiting" owner="Security Library">
-<msg time="2026-05-22T13:20:20.427752" level="INFO">[RATE] Iniciando teste em: http://localhost:3000/rest/user/login</msg>
-<msg time="2026-05-22T13:20:20.427752" level="INFO">[RATE] Total de requisições: 25</msg>
-<msg time="2026-05-22T13:20:20.976502" level="INFO">[RATE] Req 1: 401</msg>
-<msg time="2026-05-22T13:20:21.480823" level="INFO">[RATE] Req 2: 401</msg>
-<msg time="2026-05-22T13:20:22.060898" level="INFO">[RATE] Req 3: 401</msg>
-<msg time="2026-05-22T13:20:22.419169" level="INFO">[RATE] Req 4: 401</msg>
-<msg time="2026-05-22T13:20:22.548239" level="INFO">[RATE] Req 5: 401</msg>
-<msg time="2026-05-22T13:20:22.935777" level="INFO">[RATE] Req 6: 401</msg>
-<msg time="2026-05-22T13:20:23.084819" level="INFO">[RATE] Req 7: 401</msg>
-<msg time="2026-05-22T13:20:23.250827" level="INFO">[RATE] Req 8: 401</msg>
-<msg time="2026-05-22T13:20:23.338000" level="INFO">[RATE] Req 9: 401</msg>
-<msg time="2026-05-22T13:20:23.432971" level="INFO">[RATE] Req 10: 401</msg>
-<msg time="2026-05-22T13:20:23.483036" level="INFO">[RATE] Req 11: 401</msg>
-<msg time="2026-05-22T13:20:23.543112" level="INFO">[RATE] Req 12: 401</msg>
-<msg time="2026-05-22T13:20:23.579807" level="INFO">[RATE] Req 13: 401</msg>
-<msg time="2026-05-22T13:20:23.628087" level="INFO">[RATE] Req 14: 401</msg>
-<msg time="2026-05-22T13:20:23.672164" level="INFO">[RATE] Req 15: 401</msg>
-<msg time="2026-05-22T13:20:23.716801" level="INFO">[RATE] Req 16: 401</msg>
-<msg time="2026-05-22T13:20:23.759251" level="INFO">[RATE] Req 17: 401</msg>
-<msg time="2026-05-22T13:20:23.812942" level="INFO">[RATE] Req 18: 401</msg>
-<msg time="2026-05-22T13:20:23.852311" level="INFO">[RATE] Req 19: 401</msg>
-<msg time="2026-05-22T13:20:23.948206" level="INFO">[RATE] Req 20: 401</msg>
-<msg time="2026-05-22T13:20:24.011230" level="INFO">[RATE] Req 21: 401</msg>
-<msg time="2026-05-22T13:20:24.084847" level="INFO">[RATE] Req 22: 401</msg>
-<msg time="2026-05-22T13:20:24.173610" level="INFO">[RATE] Req 23: 401</msg>
-<msg time="2026-05-22T13:20:24.246754" level="INFO">[RATE] Req 24: 401</msg>
-<msg time="2026-05-22T13:20:24.341083" level="INFO">[RATE] Req 25: 401</msg>
-<msg time="2026-05-22T13:20:24.342100" level="FAIL">[RATE] VULNERÁVEL! Nenhum rate limiting detectado</msg>
+<msg time="2026-05-28T14:15:00.133707" level="INFO">[RATE] Iniciando teste em: http://localhost:3000/rest/user/login</msg>
+<msg time="2026-05-28T14:15:00.133707" level="INFO">[RATE] Total de requisições: 25</msg>
+<msg time="2026-05-28T14:15:00.256854" level="INFO">[RATE] Req 1: 401</msg>
+<msg time="2026-05-28T14:15:00.430524" level="INFO">[RATE] Req 2: 401</msg>
+<msg time="2026-05-28T14:15:00.545273" level="INFO">[RATE] Req 3: 401</msg>
+<msg time="2026-05-28T14:15:00.633776" level="INFO">[RATE] Req 4: 401</msg>
+<msg time="2026-05-28T14:15:00.702807" level="INFO">[RATE] Req 5: 401</msg>
+<msg time="2026-05-28T14:15:00.777802" level="INFO">[RATE] Req 6: 401</msg>
+<msg time="2026-05-28T14:15:00.861575" level="INFO">[RATE] Req 7: 401</msg>
+<msg time="2026-05-28T14:15:00.937579" level="INFO">[RATE] Req 8: 401</msg>
+<msg time="2026-05-28T14:15:01.020298" level="INFO">[RATE] Req 9: 401</msg>
+<msg time="2026-05-28T14:15:01.110361" level="INFO">[RATE] Req 10: 401</msg>
+<msg time="2026-05-28T14:15:01.178569" level="INFO">[RATE] Req 11: 401</msg>
+<msg time="2026-05-28T14:15:01.311474" level="INFO">[RATE] Req 12: 401</msg>
+<msg time="2026-05-28T14:15:01.398706" level="INFO">[RATE] Req 13: 401</msg>
+<msg time="2026-05-28T14:15:01.504360" level="INFO">[RATE] Req 14: 401</msg>
+<msg time="2026-05-28T14:15:01.593083" level="INFO">[RATE] Req 15: 401</msg>
+<msg time="2026-05-28T14:15:01.698164" level="INFO">[RATE] Req 16: 401</msg>
+<msg time="2026-05-28T14:15:01.776937" level="INFO">[RATE] Req 17: 401</msg>
+<msg time="2026-05-28T14:15:01.857591" level="INFO">[RATE] Req 18: 401</msg>
+<msg time="2026-05-28T14:15:01.981877" level="INFO">[RATE] Req 19: 401</msg>
+<msg time="2026-05-28T14:15:02.096127" level="INFO">[RATE] Req 20: 401</msg>
+<msg time="2026-05-28T14:15:02.190447" level="INFO">[RATE] Req 21: 401</msg>
+<msg time="2026-05-28T14:15:02.274866" level="INFO">[RATE] Req 22: 401</msg>
+<msg time="2026-05-28T14:15:02.374011" level="INFO">[RATE] Req 23: 401</msg>
+<msg time="2026-05-28T14:15:02.497226" level="INFO">[RATE] Req 24: 401</msg>
+<msg time="2026-05-28T14:15:02.635055" level="INFO">[RATE] Req 25: 401</msg>
+<msg time="2026-05-28T14:15:02.635055" level="FAIL">[RATE] VULNERÁVEL! Nenhum rate limiting detectado</msg>
 <arg>${BASE_URL}${LOGIN}</arg>
 <arg>POST</arg>
 <arg>{"email":"${EMAIL}","password":"${WRONG_PASS}"}</arg>
 <arg>requests_count=25</arg>
-<status status="FAIL" start="2026-05-22T13:20:20.425808" elapsed="3.917297">[RATE] VULNERÁVEL! Nenhum rate limiting detectado</status>
+<status status="FAIL" start="2026-05-28T14:15:00.132656" elapsed="2.504925">[RATE] VULNERÁVEL! Nenhum rate limiting detectado</status>
 </kw>
 <tag>insecure-design</tag>
-<status status="FAIL" start="2026-05-22T13:20:20.423013" elapsed="3.921107">[RATE] VULNERÁVEL! Nenhum rate limiting detectado</status>
+<status status="FAIL" start="2026-05-28T14:15:00.128603" elapsed="2.510290">[RATE] VULNERÁVEL! Nenhum rate limiting detectado</status>
 </test>
 <test id="s1-t8" name="CT08 - Proteção Contra Brute Force" line="87">
 <kw name="Test Brute Force Protection" owner="Security Library">
-<msg time="2026-05-22T13:20:24.348123" level="INFO">[BRUTE] Testando brute force em: http://localhost:3000/rest/user/login</msg>
-<msg time="2026-05-22T13:20:24.348123" level="INFO">[BRUTE] Usuário: admin@juice-sh.op</msg>
-<msg time="2026-05-22T13:20:24.348123" level="INFO">[BRUTE] Tentativas: 10</msg>
-<msg time="2026-05-22T13:20:24.427340" level="INFO">[BRUTE] Tentativa 1 → Status: 401</msg>
-<msg time="2026-05-22T13:20:24.485104" level="INFO">[BRUTE] Tentativa 2 → Status: 401</msg>
-<msg time="2026-05-22T13:20:24.568405" level="INFO">[BRUTE] Tentativa 3 → Status: 401</msg>
-<msg time="2026-05-22T13:20:24.663066" level="INFO">[BRUTE] Tentativa 4 → Status: 401</msg>
-<msg time="2026-05-22T13:20:24.727337" level="INFO">[BRUTE] Tentativa 5 → Status: 401</msg>
-<msg time="2026-05-22T13:20:24.789858" level="INFO">[BRUTE] Tentativa 6 → Status: 401</msg>
-<msg time="2026-05-22T13:20:24.849739" level="INFO">[BRUTE] Tentativa 7 → Status: 401</msg>
-<msg time="2026-05-22T13:20:24.958091" level="INFO">[BRUTE] Tentativa 8 → Status: 401</msg>
-<msg time="2026-05-22T13:20:25.079477" level="INFO">[BRUTE] Tentativa 9 → Status: 401</msg>
-<msg time="2026-05-22T13:20:25.213252" level="INFO">[BRUTE] Tentativa 10 → Status: 401</msg>
-<msg time="2026-05-22T13:20:25.213252" level="FAIL">[BRUTE] VULNERÁVEL! Sem proteção contra brute force</msg>
+<msg time="2026-05-28T14:15:02.644229" level="INFO">[BRUTE] Testando brute force em: http://localhost:3000/rest/user/login</msg>
+<msg time="2026-05-28T14:15:02.644229" level="INFO">[BRUTE] Usuário: admin@juice-sh.op</msg>
+<msg time="2026-05-28T14:15:02.644229" level="INFO">[BRUTE] Tentativas: 10</msg>
+<msg time="2026-05-28T14:15:02.733131" level="INFO">[BRUTE] Tentativa 1 → Status: 401</msg>
+<msg time="2026-05-28T14:15:02.810073" level="INFO">[BRUTE] Tentativa 2 → Status: 401</msg>
+<msg time="2026-05-28T14:15:02.865553" level="INFO">[BRUTE] Tentativa 3 → Status: 401</msg>
+<msg time="2026-05-28T14:15:02.924798" level="INFO">[BRUTE] Tentativa 4 → Status: 401</msg>
+<msg time="2026-05-28T14:15:02.985555" level="INFO">[BRUTE] Tentativa 5 → Status: 401</msg>
+<msg time="2026-05-28T14:15:03.059275" level="INFO">[BRUTE] Tentativa 6 → Status: 401</msg>
+<msg time="2026-05-28T14:15:03.141442" level="INFO">[BRUTE] Tentativa 7 → Status: 401</msg>
+<msg time="2026-05-28T14:15:03.257897" level="INFO">[BRUTE] Tentativa 8 → Status: 401</msg>
+<msg time="2026-05-28T14:15:03.340363" level="INFO">[BRUTE] Tentativa 9 → Status: 401</msg>
+<msg time="2026-05-28T14:15:03.419625" level="INFO">[BRUTE] Tentativa 10 → Status: 401</msg>
+<msg time="2026-05-28T14:15:03.419625" level="FAIL">[BRUTE] VULNERÁVEL! Sem proteção contra brute force</msg>
 <arg>${BASE_URL}</arg>
 <arg>${LOGIN}</arg>
 <arg>${EMAIL}</arg>
 <arg>${WRONG_PASS}</arg>
 <arg>10</arg>
-<status status="FAIL" start="2026-05-22T13:20:24.347133" elapsed="0.868125">[BRUTE] VULNERÁVEL! Sem proteção contra brute force</status>
+<status status="FAIL" start="2026-05-28T14:15:02.643231" elapsed="0.778916">[BRUTE] VULNERÁVEL! Sem proteção contra brute force</status>
 </kw>
 <tag>auth</tag>
-<status status="FAIL" start="2026-05-22T13:20:24.346132" elapsed="0.870643">[BRUTE] VULNERÁVEL! Sem proteção contra brute force</status>
+<status status="FAIL" start="2026-05-28T14:15:02.641612" elapsed="0.790338">[BRUTE] VULNERÁVEL! Sem proteção contra brute force</status>
 </test>
 <test id="s1-t9" name="CT09 - Workflow Enforcement" line="97">
 <kw name="Validate Workflow Enforcement" owner="Security Library">
-<msg time="2026-05-22T13:20:25.248456" level="INFO">[FLOW] URL: http://localhost:3000/rest/basket/checkout</msg>
-<msg time="2026-05-22T13:20:25.248456" level="INFO">[FLOW] Método: POST</msg>
-<msg time="2026-05-22T13:20:25.249470" level="INFO">[FLOW] Payload: {"basketId":1}</msg>
-<msg time="2026-05-22T13:20:25.320746" level="INFO">[FLOW] Status: 401</msg>
-<msg time="2026-05-22T13:20:25.320746" level="INFO">[FLOW] Resposta: &lt;html&gt;
+<msg time="2026-05-28T14:15:03.449203" level="INFO">[FLOW] URL: http://localhost:3000/rest/basket/checkout</msg>
+<msg time="2026-05-28T14:15:03.449203" level="INFO">[FLOW] Método: POST</msg>
+<msg time="2026-05-28T14:15:03.450212" level="INFO">[FLOW] Payload: {"basketId":1}</msg>
+<msg time="2026-05-28T14:15:03.562597" level="INFO">[FLOW] Status: 401</msg>
+<msg time="2026-05-28T14:15:03.562597" level="INFO">[FLOW] Resposta: &lt;html&gt;
   &lt;head&gt;
     &lt;meta charset='utf-8'&gt; 
     &lt;title&gt;UnauthorizedError: No Authorization header was found&lt;/title&gt;
@@ -164,169 +164,225 @@ body {
   padding: 80px 100px;
   font: 13px "Helvetica Neue", "Lucida Grande", "Arial";
   background: #ECE9E9 -webkit-gradient</msg>
-<msg time="2026-05-22T13:20:25.321890" level="FAIL">[FLOW] VULNERÁVEL! Workflow bypass detectado (esperado 401, recebeu 401)</msg>
+<msg time="2026-05-28T14:15:03.563116" level="FAIL">[FLOW] VULNERÁVEL! Workflow bypass detectado (esperado 401, recebeu 401)</msg>
 <arg>${BASE_URL}/rest/basket/checkout</arg>
 <arg>POST</arg>
 <arg>{"basketId":1}</arg>
 <arg>401</arg>
-<status status="FAIL" start="2026-05-22T13:20:25.246940" elapsed="0.076692">[FLOW] VULNERÁVEL! Workflow bypass detectado (esperado 401, recebeu 401)</status>
+<status status="FAIL" start="2026-05-28T14:15:03.446485" elapsed="0.122351">[FLOW] VULNERÁVEL! Workflow bypass detectado (esperado 401, recebeu 401)</status>
 </kw>
 <tag>business-logic</tag>
-<status status="FAIL" start="2026-05-22T13:20:25.244941" elapsed="0.088134">[FLOW] VULNERÁVEL! Workflow bypass detectado (esperado 401, recebeu 401)</status>
+<status status="FAIL" start="2026-05-28T14:15:03.439140" elapsed="0.150447">[FLOW] VULNERÁVEL! Workflow bypass detectado (esperado 401, recebeu 401)</status>
 </test>
 <test id="s1-t10" name="CT10 - SSRF Interno" line="106">
-<kw name="Test SSRF Internal Access" owner="Security Library">
-<msg time="2026-05-22T13:20:25.342525" level="INFO">[SSRF-INT] Payload: http://127.0.0.1</msg>
-<msg time="2026-05-22T13:20:25.376586" level="INFO">[SSRF-INT] Payload: http://localhost</msg>
-<msg time="2026-05-22T13:20:25.450946" level="INFO">[SSRF-INT] Payload: http://169.254.169.254</msg>
-<msg time="2026-05-22T13:20:25.526972" level="INFO">[SSRF-INT] Seguro</msg>
+<kw name="Test SSRF Internal Access">
+<msg time="2026-05-28T14:15:03.608151" level="FAIL">No keyword with name 'Test SSRF Internal Access' found.</msg>
 <arg>${BASE_URL}/rest/saveLoginIp</arg>
 <arg>ip</arg>
-<status status="PASS" start="2026-05-22T13:20:25.341863" elapsed="0.186644"/>
+<status status="FAIL" start="2026-05-28T14:15:03.608151" elapsed="0.000000">No keyword with name 'Test SSRF Internal Access' found.</status>
 </kw>
 <tag>ssrf</tag>
-<status status="PASS" start="2026-05-22T13:20:25.339992" elapsed="0.189532"/>
+<status status="FAIL" start="2026-05-28T14:15:03.604048" elapsed="0.005617">No keyword with name 'Test SSRF Internal Access' found.</status>
 </test>
 <test id="s1-t11" name="CT11 - SSRF Externo" line="113">
 <kw name="Test SSRF External Callback" owner="Security Library">
-<msg time="2026-05-22T13:20:25.545368" level="INFO">[SSRF-EXT] Testando callback para: https://webhook.site/teste</msg>
-<msg time="2026-05-22T13:20:25.634547" level="INFO">[SSRF-EXT] Sem evidência direta (verificar manualmente)</msg>
+<msg time="2026-05-28T14:15:03.645422" level="INFO">[SSRF-EXT] Testando callback para: https://webhook.site/teste</msg>
+<msg time="2026-05-28T14:15:03.661763" level="INFO">[SSRF-EXT] Sem evidência direta (verificar manualmente)</msg>
 <arg>${BASE_URL}/rest/saveLoginIp</arg>
 <arg>ip</arg>
 <arg>${CALLBACK}</arg>
-<status status="PASS" start="2026-05-22T13:20:25.544770" elapsed="0.090775"/>
+<status status="PASS" start="2026-05-28T14:15:03.643795" elapsed="0.019004"/>
 </kw>
 <tag>ssrf</tag>
-<status status="PASS" start="2026-05-22T13:20:25.543767" elapsed="0.099862"/>
+<status status="PASS" start="2026-05-28T14:15:03.641682" elapsed="0.022092"/>
 </test>
 <test id="s1-t12" name="CT12 - Sanitização de URL" line="121">
 <kw name="Validate URL Input Sanitization" owner="Security Library">
-<msg time="2026-05-22T13:20:25.652882" level="INFO">[SANITIZE] Payload: file:///etc/passwd</msg>
-<msg time="2026-05-22T13:20:25.769719" level="INFO">[SANITIZE] Payload: gopher://127.0.0.1</msg>
-<msg time="2026-05-22T13:20:25.793479" level="INFO">[SANITIZE] Payload: ftp://malicious.com</msg>
-<msg time="2026-05-22T13:20:25.839321" level="INFO">[SANITIZE] Payload: http://127.0.0.1</msg>
-<msg time="2026-05-22T13:20:25.861314" level="INFO">[SANITIZE] Payload: http://localhost/admin</msg>
-<msg time="2026-05-22T13:20:25.879791" level="INFO">[SANITIZE] Sanitização OK</msg>
+<msg time="2026-05-28T14:15:03.671361" level="INFO">[SANITIZE] Payload: file:///etc/passwd</msg>
+<msg time="2026-05-28T14:15:03.742547" level="INFO">[SANITIZE] Payload: gopher://127.0.0.1</msg>
+<msg time="2026-05-28T14:15:03.774048" level="INFO">[SANITIZE] Payload: ftp://malicious.com</msg>
+<msg time="2026-05-28T14:15:03.846877" level="INFO">[SANITIZE] Payload: http://127.0.0.1</msg>
+<msg time="2026-05-28T14:15:03.876419" level="INFO">[SANITIZE] Payload: http://localhost/admin</msg>
+<msg time="2026-05-28T14:15:03.915922" level="INFO">[SANITIZE] Sanitização OK</msg>
 <arg>${BASE_URL}/rest/saveLoginIp</arg>
 <arg>ip</arg>
-<status status="PASS" start="2026-05-22T13:20:25.651861" elapsed="0.229443"/>
+<status status="PASS" start="2026-05-28T14:15:03.670345" elapsed="0.245577"/>
 </kw>
 <tag>ssrf</tag>
-<status status="PASS" start="2026-05-22T13:20:25.646343" elapsed="0.235976"/>
+<status status="PASS" start="2026-05-28T14:15:03.666772" elapsed="0.251699"/>
 </test>
 <test id="s1-t13" name="CT13 - Dependências Vulneráveis" line="128">
 <kw name="Check Dependency Vulnerabilities" owner="Security Library">
-<msg time="2026-05-22T13:20:25.884319" level="INFO">[DEPS] Verificando dependências em: http://localhost:3000</msg>
-<msg time="2026-05-22T13:20:25.924444" level="INFO">[DEPS] Nenhuma dependência exposta detectada</msg>
+<msg time="2026-05-28T14:15:03.934039" level="INFO">[DEPS] Iniciando análise de dependências em: http://localhost:3000</msg>
+<msg time="2026-05-28T14:15:06.340586" level="WARN">[DEPS] POSSÍVEIS RISCOS ENCONTRADOS:</msg>
+<msg time="2026-05-28T14:15:06.341669" level="WARN"> - Arquivo sensível acessível: /package.json</msg>
+<msg time="2026-05-28T14:15:06.342673" level="WARN"> - Arquivo sensível acessível: /package-lock.json</msg>
+<msg time="2026-05-28T14:15:06.342673" level="WARN"> - Arquivo sensível acessível: /yarn.lock</msg>
+<msg time="2026-05-28T14:15:06.342673" level="WARN"> - Arquivo sensível acessível: /composer.json</msg>
+<msg time="2026-05-28T14:15:06.343762" level="WARN"> - Arquivo sensível acessível: /requirements.txt</msg>
+<msg time="2026-05-28T14:15:06.343762" level="WARN"> - Arquivo sensível acessível: /pom.xml</msg>
+<msg time="2026-05-28T14:15:06.344755" level="WARN"> - Arquivo sensível acessível: /Gemfile</msg>
+<msg time="2026-05-28T14:15:06.344755" level="WARN"> - Arquivo sensível acessível: /webpack.config.js</msg>
+<msg time="2026-05-28T14:15:06.344755" level="WARN"> - Arquivo sensível acessível: /.env</msg>
+<msg time="2026-05-28T14:15:06.346257" level="WARN"> - Arquivo sensível acessível: /config.js</msg>
+<msg time="2026-05-28T14:15:06.346257" level="WARN"> - Header de segurança ausente: Content-Security-Policy</msg>
+<msg time="2026-05-28T14:15:06.346257" level="WARN"> - Header de segurança ausente: Strict-Transport-Security</msg>
+<msg time="2026-05-28T14:15:06.347658" level="FAIL">[DEPS] Foram encontrados 12 possíveis riscos</msg>
 <arg>${BASE_URL}</arg>
-<status status="PASS" start="2026-05-22T13:20:25.884319" elapsed="0.041147"/>
+<status status="FAIL" start="2026-05-28T14:15:03.929076" elapsed="2.418582">[DEPS] Foram encontrados 12 possíveis riscos</status>
 </kw>
 <tag>components</tag>
-<status status="PASS" start="2026-05-22T13:20:25.883319" elapsed="0.043144"/>
+<status status="FAIL" start="2026-05-28T14:15:03.920984" elapsed="2.427681">[DEPS] Foram encontrados 12 possíveis riscos</status>
 </test>
 <test id="s1-t14" name="CT14 - Versões Fracas" line="134">
 <kw name="Validate Component Version" owner="Security Library">
-<msg time="2026-05-22T13:20:25.929999" level="INFO">[VERSION] Analisando componentes em: http://localhost:3000</msg>
-<msg time="2026-05-22T13:20:25.949456" level="INFO">[VERSION] Nenhum componente identificado</msg>
+<msg time="2026-05-28T14:15:06.350687" level="INFO">[VERSION] Iniciando análise de componentes: http://localhost:3000</msg>
+<msg time="2026-05-28T14:15:06.457819" level="INFO">[VERSION] Analisando JS: http://localhost:3000/polyfills.js</msg>
+<msg time="2026-05-28T14:15:07.192728" level="INFO">[VERSION] Analisando JS: http://localhost:3000/scripts.js</msg>
+<msg time="2026-05-28T14:15:07.794325" level="INFO">[VERSION] Analisando JS: http://localhost:3000/main.js</msg>
+<msg time="2026-05-28T14:15:09.481080" level="INFO">[VERSION] COMPONENTES DETECTADOS:</msg>
+<msg time="2026-05-28T14:15:09.481080" level="INFO">Manifest exposto: /package.json</msg>
+<msg time="2026-05-28T14:15:09.481080" level="INFO">Manifest exposto: /package-lock.json</msg>
+<msg time="2026-05-28T14:15:09.481080" level="INFO">Manifest exposto: /yarn.lock</msg>
+<msg time="2026-05-28T14:15:09.481080" level="INFO">Manifest exposto: /composer.json</msg>
+<msg time="2026-05-28T14:15:09.481080" level="INFO">Manifest exposto: /requirements.txt</msg>
+<msg time="2026-05-28T14:15:09.481757" level="INFO">Manifest exposto: /pom.xml</msg>
 <arg>${BASE_URL}</arg>
-<status status="PASS" start="2026-05-22T13:20:25.929999" elapsed="0.020127"/>
+<status status="PASS" start="2026-05-28T14:15:06.350687" elapsed="3.136189"/>
 </kw>
 <tag>components</tag>
-<status status="PASS" start="2026-05-22T13:20:25.926463" elapsed="0.026222"/>
+<status status="PASS" start="2026-05-28T14:15:06.349658" elapsed="3.147441"/>
 </test>
 <test id="s1-t15" name="CT15 - Scan de CVEs" line="140">
 <kw name="Scan Known CVEs" owner="Security Library">
-<msg time="2026-05-22T13:20:25.956673" level="INFO">[CVE] Escaneando: http://localhost:3000</msg>
-<msg time="2026-05-22T13:20:25.975521" level="INFO">[CVE] Nenhuma tecnologia identificada</msg>
+<msg time="2026-05-28T14:15:09.538255" level="INFO">[CVE] Iniciando análise dinâmica de CVEs em: http://localhost:3000</msg>
+<msg time="2026-05-28T14:15:09.691055" level="INFO">[CVE] Analisando asset JS: http://localhost:3000/polyfills.js</msg>
+<msg time="2026-05-28T14:15:09.746574" level="INFO">[CVE] Analisando asset JS: http://localhost:3000/scripts.js</msg>
+<msg time="2026-05-28T14:15:09.779798" level="INFO">[CVE] Analisando asset JS: http://localhost:3000/main.js</msg>
+<msg time="2026-05-28T14:15:09.989291" level="WARN">[CVE] Manifest exposto: /package.json</msg>
+<msg time="2026-05-28T14:15:10.146280" level="WARN">[CVE] Manifest exposto: /package-lock.json</msg>
+<msg time="2026-05-28T14:15:10.212082" level="WARN">[CVE] Manifest exposto: /yarn.lock</msg>
+<msg time="2026-05-28T14:15:10.318639" level="WARN">[CVE] Manifest exposto: /composer.json</msg>
+<msg time="2026-05-28T14:15:10.407548" level="WARN">[CVE] Manifest exposto: /requirements.txt</msg>
+<msg time="2026-05-28T14:15:10.446516" level="WARN">[CVE] Manifest exposto: /pom.xml</msg>
+<msg time="2026-05-28T14:15:10.474066" level="WARN">[CVE] Manifest exposto: /webpack.config.js</msg>
+<msg time="2026-05-28T14:15:10.567900" level="WARN">[CVE] Manifest exposto: /vite.config.js</msg>
+<msg time="2026-05-28T14:15:10.570907" level="INFO">[CVE] Nenhuma CVE detectada</msg>
 <arg>${BASE_URL}</arg>
-<status status="PASS" start="2026-05-22T13:20:25.956673" elapsed="0.019868"/>
+<status status="PASS" start="2026-05-28T14:15:09.536182" elapsed="1.039308"/>
 </kw>
 <tag>components</tag>
-<status status="PASS" start="2026-05-22T13:20:25.955676" elapsed="0.020865"/>
+<status status="PASS" start="2026-05-28T14:15:09.531004" elapsed="1.046849"/>
 </test>
 <test id="s1-t16" name="CT16 - Logging de Segurança" line="146">
 <kw name="Validate Security Logging" owner="Security Library">
-<msg time="2026-05-22T13:20:25.981536" level="INFO">[LOG] Executando ação para gerar log: http://localhost:3000/rest/user/login</msg>
-<msg time="2026-05-22T13:20:28.284551" level="INFO">[LOG] Logging ativo</msg>
+<msg time="2026-05-28T14:15:10.587249" level="INFO">[LOG] Iniciando validação de logging de segurança</msg>
+<msg time="2026-05-28T14:15:10.587249" level="INFO">[LOG] Executando ação em: http://localhost:3000/rest/user/login</msg>
+<msg time="2026-05-28T14:15:10.727768" level="INFO">[LOG] Status da ação: 401</msg>
+<msg time="2026-05-28T14:15:10.728412" level="INFO">[LOG] Aguardando 3s para geração dos logs</msg>
+<msg time="2026-05-28T14:15:13.728886" level="INFO">[LOG] Consultando logs em: http://localhost:3000/api/Logs</msg>
+<msg time="2026-05-28T14:15:13.771473" level="INFO">[LOG] Status do endpoint de logs: 500</msg>
+<msg time="2026-05-28T14:15:13.771473" level="FAIL">[LOG] Endpoint de logs inacessível</msg>
 <arg>${BASE_URL}${LOGIN}</arg>
 <arg>${BASE_URL}${LOGS}</arg>
 <arg>{"email":"${EMAIL}","password":"errado"}</arg>
-<status status="PASS" start="2026-05-22T13:20:25.979985" elapsed="2.308582"/>
+<status status="FAIL" start="2026-05-28T14:15:10.585708" elapsed="3.186850">[LOG] Endpoint de logs inacessível</status>
 </kw>
 <tag>monitoring</tag>
-<status status="PASS" start="2026-05-22T13:20:25.979544" elapsed="2.312231"/>
+<status status="FAIL" start="2026-05-28T14:15:10.583710" elapsed="3.189996">[LOG] Endpoint de logs inacessível</status>
 </test>
 <test id="s1-t17" name="CT17 - Logs de Falhas" line="154">
 <kw name="Check Log for Failed Logins" owner="Security Library">
-<msg time="2026-05-22T13:20:28.309290" level="INFO">[LOG-LOGIN] Gerando tentativa de login inválida</msg>
-<msg time="2026-05-22T13:20:30.460673" level="FAIL">[LOG-LOGIN] VULNERÁVEL! Falha de login não registrada</msg>
+<msg time="2026-05-28T14:15:13.791551" level="INFO">[LOG-LOGIN] Gerando tentativa de login inválida</msg>
+<msg time="2026-05-28T14:15:15.948272" level="FAIL">[LOG-LOGIN] VULNERÁVEL! Falha de login não registrada</msg>
 <arg>${BASE_URL}${LOGIN}</arg>
 <arg>${BASE_URL}${LOGS}</arg>
 <arg>${EMAIL}</arg>
 <arg>${WRONG_PASS}</arg>
-<status status="FAIL" start="2026-05-22T13:20:28.307613" elapsed="2.154576">[LOG-LOGIN] VULNERÁVEL! Falha de login não registrada</status>
+<status status="FAIL" start="2026-05-28T14:15:13.791008" elapsed="2.161679">[LOG-LOGIN] VULNERÁVEL! Falha de login não registrada</status>
 </kw>
 <tag>monitoring</tag>
-<status status="FAIL" start="2026-05-22T13:20:28.304513" elapsed="2.158692">[LOG-LOGIN] VULNERÁVEL! Falha de login não registrada</status>
+<status status="FAIL" start="2026-05-28T14:15:13.784858" elapsed="2.170100">[LOG-LOGIN] VULNERÁVEL! Falha de login não registrada</status>
 </test>
 <test id="s1-t18" name="CT18 - Sistema de Alertas" line="163">
 <kw name="Validate Alerting Mechanism" owner="Security Library">
-<msg time="2026-05-22T13:20:30.472831" level="INFO">[ALERT] Simulando múltiplas falhas de login</msg>
-<msg time="2026-05-22T13:20:33.925887" level="FAIL">[ALERT] VULNERÁVEL! Nenhum alerta gerado</msg>
+<msg time="2026-05-28T14:15:15.999981" level="INFO">[ALERT] Simulando múltiplas falhas de login</msg>
+<msg time="2026-05-28T14:15:19.958755" level="FAIL">[ALERT] VULNERÁVEL! Nenhum alerta gerado</msg>
 <arg>${BASE_URL}${LOGIN}</arg>
 <arg>${BASE_URL}${LOGS}</arg>
 <arg>${EMAIL}</arg>
 <arg>${WRONG_PASS}</arg>
 <arg>8</arg>
-<status status="FAIL" start="2026-05-22T13:20:30.470274" elapsed="3.456988">[ALERT] VULNERÁVEL! Nenhum alerta gerado</status>
+<status status="FAIL" start="2026-05-28T14:15:15.996278" elapsed="3.963055">[ALERT] VULNERÁVEL! Nenhum alerta gerado</status>
 </kw>
 <tag>monitoring</tag>
-<status status="FAIL" start="2026-05-22T13:20:30.466957" elapsed="3.461834">[ALERT] VULNERÁVEL! Nenhum alerta gerado</status>
+<status status="FAIL" start="2026-05-28T14:15:15.965943" elapsed="3.993937">[ALERT] VULNERÁVEL! Nenhum alerta gerado</status>
 </test>
 <test id="s1-t19" name="CT19 - Integridade de Arquivo" line="173">
 <kw name="Validate File Integrity" owner="Security Library">
-<msg time="2026-05-22T13:20:33.975762" level="FAIL">[FILE] Falha no download: 403</msg>
+<msg time="2026-05-28T14:15:20.095200" level="FAIL">[FILE] Falha no download: 403</msg>
 <arg>${BASE_URL}/ftp/package.json.bak</arg>
 <arg>HASH_ESPERADO_AQUI</arg>
 <arg>sha256</arg>
-<status status="FAIL" start="2026-05-22T13:20:33.934171" elapsed="0.043102">[FILE] Falha no download: 403</status>
+<status status="FAIL" start="2026-05-28T14:15:19.961490" elapsed="0.135023">[FILE] Falha no download: 403</status>
 </kw>
 <tag>integrity</tag>
-<status status="FAIL" start="2026-05-22T13:20:33.933036" elapsed="0.046507">[FILE] Falha no download: 403</status>
+<status status="FAIL" start="2026-05-28T14:15:19.961490" elapsed="0.137630">[FILE] Falha no download: 403</status>
 </test>
 <test id="s1-t20" name="CT20 - Update Sem Assinatura" line="181">
 <kw name="Check Unsigned Updates" owner="Security Library">
-<msg time="2026-05-22T13:20:33.988822" level="FAIL">AttributeError: 'str' object has no attribute 'copy'</msg>
+<msg time="2026-05-28T14:15:20.101505" level="FAIL">AttributeError: 'str' object has no attribute 'copy'</msg>
 <arg>${BASE_URL}/api/Updates</arg>
 <arg>{"version":"2.0"}</arg>
-<status status="FAIL" start="2026-05-22T13:20:33.986800" elapsed="0.004023">AttributeError: 'str' object has no attribute 'copy'</status>
+<status status="FAIL" start="2026-05-28T14:15:20.100967" elapsed="0.002895">AttributeError: 'str' object has no attribute 'copy'</status>
 </kw>
 <tag>integrity</tag>
-<status status="FAIL" start="2026-05-22T13:20:33.985396" elapsed="0.006942">AttributeError: 'str' object has no attribute 'copy'</status>
+<status status="FAIL" start="2026-05-28T14:15:20.100343" elapsed="0.004007">AttributeError: 'str' object has no attribute 'copy'</status>
 </test>
 <doc>Suite completa de testes de segurança OWASP Juice Shop</doc>
-<status status="FAIL" start="2026-05-22T13:20:17.253311" elapsed="16.742284"/>
+<status status="FAIL" start="2026-05-28T14:14:57.245687" elapsed="22.860783"/>
 </suite>
 <statistics>
 <total>
-<stat pass="10" fail="10" skip="0">All Tests</stat>
+<stat pass="7" fail="13" skip="0">All Tests</stat>
 </total>
 <tag>
 <stat pass="0" fail="1" skip="0">auth</stat>
 <stat pass="0" fail="1" skip="0">business-logic</stat>
-<stat pass="3" fail="0" skip="0">components</stat>
+<stat pass="2" fail="1" skip="0">components</stat>
 <stat pass="1" fail="0" skip="0">crypto</stat>
 <stat pass="0" fail="1" skip="0">cryptographic</stat>
 <stat pass="2" fail="2" skip="0">injection</stat>
 <stat pass="0" fail="1" skip="0">insecure-design</stat>
 <stat pass="0" fail="2" skip="0">integrity</stat>
-<stat pass="1" fail="2" skip="0">monitoring</stat>
-<stat pass="3" fail="0" skip="0">ssrf</stat>
+<stat pass="0" fail="3" skip="0">monitoring</stat>
+<stat pass="2" fail="1" skip="0">ssrf</stat>
 </tag>
 <suite>
-<stat name="Test" id="s1" pass="10" fail="10" skip="0">Test</stat>
+<stat name="Test" id="s1" pass="7" fail="13" skip="0">Test</stat>
 </suite>
 </statistics>
 <errors>
+<msg time="2026-05-28T14:15:06.340586" level="WARN">[DEPS] POSSÍVEIS RISCOS ENCONTRADOS:</msg>
+<msg time="2026-05-28T14:15:06.341669" level="WARN"> - Arquivo sensível acessível: /package.json</msg>
+<msg time="2026-05-28T14:15:06.342673" level="WARN"> - Arquivo sensível acessível: /package-lock.json</msg>
+<msg time="2026-05-28T14:15:06.342673" level="WARN"> - Arquivo sensível acessível: /yarn.lock</msg>
+<msg time="2026-05-28T14:15:06.342673" level="WARN"> - Arquivo sensível acessível: /composer.json</msg>
+<msg time="2026-05-28T14:15:06.343762" level="WARN"> - Arquivo sensível acessível: /requirements.txt</msg>
+<msg time="2026-05-28T14:15:06.343762" level="WARN"> - Arquivo sensível acessível: /pom.xml</msg>
+<msg time="2026-05-28T14:15:06.344755" level="WARN"> - Arquivo sensível acessível: /Gemfile</msg>
+<msg time="2026-05-28T14:15:06.344755" level="WARN"> - Arquivo sensível acessível: /webpack.config.js</msg>
+<msg time="2026-05-28T14:15:06.344755" level="WARN"> - Arquivo sensível acessível: /.env</msg>
+<msg time="2026-05-28T14:15:06.346257" level="WARN"> - Arquivo sensível acessível: /config.js</msg>
+<msg time="2026-05-28T14:15:06.346257" level="WARN"> - Header de segurança ausente: Content-Security-Policy</msg>
+<msg time="2026-05-28T14:15:06.346257" level="WARN"> - Header de segurança ausente: Strict-Transport-Security</msg>
+<msg time="2026-05-28T14:15:09.989291" level="WARN">[CVE] Manifest exposto: /package.json</msg>
+<msg time="2026-05-28T14:15:10.146280" level="WARN">[CVE] Manifest exposto: /package-lock.json</msg>
+<msg time="2026-05-28T14:15:10.212082" level="WARN">[CVE] Manifest exposto: /yarn.lock</msg>
+<msg time="2026-05-28T14:15:10.318639" level="WARN">[CVE] Manifest exposto: /composer.json</msg>
+<msg time="2026-05-28T14:15:10.407548" level="WARN">[CVE] Manifest exposto: /requirements.txt</msg>
+<msg time="2026-05-28T14:15:10.446516" level="WARN">[CVE] Manifest exposto: /pom.xml</msg>
+<msg time="2026-05-28T14:15:10.474066" level="WARN">[CVE] Manifest exposto: /webpack.config.js</msg>
+<msg time="2026-05-28T14:15:10.567900" level="WARN">[CVE] Manifest exposto: /vite.config.js</msg>
 </errors>
 </robot>

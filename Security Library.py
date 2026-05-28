@@ -974,12 +974,18 @@ def scan_known_cves(url):
     vulnerabilities = []
 
     tech_patterns = {
+
         "jquery": r"jquery[-\.]?(\d+\.\d+\.\d+)",
         "bootstrap": r"bootstrap[-\.]?(\d+\.\d+\.\d+)",
         "lodash": r"lodash[-\.]?(\d+\.\d+\.\d+)",
         "moment": r"moment[-\.]?(\d+\.\d+\.\d+)",
         "vue": r"vue[-\.]?(\d+\.\d+\.\d+)",
         "react": r"react[-\.]?(\d+\.\d+\.\d+)",
+        "axios": r"axios[-\.]?(\d+\.\d+\.\d+)",
+        "handlebars": r"handlebars[-\.]?(\d+\.\d+\.\d+)",
+        "underscore": r"underscore[-\.]?(\d+\.\d+\.\d+)",
+        "jquery-ui": r"jquery-ui[-\.]?(\d+\.\d+\.\d+)",
+        "socket.io": r"socket\.io[-\.]?(\d+\.\d+\.\d+)"
     }
 
     try:
@@ -989,26 +995,46 @@ def scan_known_cves(url):
             timeout=10,
             verify=False,
             headers={
-                "User-Agent": "Mozilla/5.0"
+                "User-Agent": "OWASP-Test-Guild/1.0"
             }
         )
 
     except Exception as e:
-        raise AssertionError(f"[CVE] Erro ao acessar alvo: {e}")
+
+        raise AssertionError(
+            f"[CVE] Erro ao acessar alvo: {e}"
+        )
 
     html = response.text.lower()
 
-    soup = BeautifulSoup(html, "html.parser")
+    soup = BeautifulSoup(
+        html,
+        "html.parser"
+    )
 
     js_assets = []
 
-    for script in soup.find_all("script", src=True):
+    for script in soup.find_all(
+        "script",
+        src=True
+    ):
+
         src = script["src"]
-        full_url = urljoin(url, src)
+
+        full_url = urljoin(
+            url,
+            src
+        )
+
         js_assets.append(full_url)
 
+    detected_cache = set()
+
     for js_url in js_assets:
-        logger.info(f"[CVE] Analisando asset JS: {js_url}")
+
+        logger.info(
+            f"[CVE] Analisando asset JS: {js_url}"
+        )
 
         try:
 
@@ -1025,32 +1051,57 @@ def scan_known_cves(url):
 
         for tech, pattern in tech_patterns.items():
 
-            matches = re.findall(pattern, js_url.lower())
+            matches = re.findall(
+                pattern,
+                js_url.lower()
+            )
 
             if not matches:
-                matches = re.findall(pattern, js_content)
+
+                matches = re.findall(
+                    pattern,
+                    js_content
+                )
 
             if matches:
+
                 detected_version = matches[0]
+
+                cache_key = (
+                    f"{tech}:{detected_version}"
+                )
+
+                if cache_key in detected_cache:
+                    continue
+
+                detected_cache.add(cache_key)
+
                 component = {
                     "technology": tech,
                     "version": detected_version,
                     "source": js_url
-                }
 
+                }
                 detected_components.append(component)
 
     manifests = [
+
         "/package.json",
         "/package-lock.json",
         "/yarn.lock",
         "/composer.json",
         "/requirements.txt",
-        "/pom.xml"
+        "/pom.xml",
+        "/webpack.config.js",
+        "/vite.config.js"
+
     ]
 
     for manifest in manifests:
-        manifest_url = url.rstrip("/") + manifest
+
+        manifest_url = (
+            url.rstrip("/") + manifest
+        )
 
         try:
 
@@ -1061,8 +1112,10 @@ def scan_known_cves(url):
             )
 
             if r.status_code == 200:
+
                 logger.warn(
-                    f"[CVE] Manifest exposto: {manifest}"
+                    f"[CVE] Manifest exposto: "
+                    f"{manifest}"
                 )
 
         except:
@@ -1071,22 +1124,28 @@ def scan_known_cves(url):
     for component in detected_components:
 
         tech = component["technology"]
+
         detected_version = component["version"]
 
         logger.info(
-            f"[CVE] Consultando CVEs para {tech} {detected_version}"
+            f"[CVE] Consultando CVEs para "
+            f"{tech} {detected_version}"
         )
 
         try:
 
-            osv_url = "https://api.osv.dev/v1/query"
+            osv_url = (
+                "https://api.osv.dev/v1/query"
+            )
 
             payload = {
                 "package": {
                     "name": tech,
                     "ecosystem": "npm"
+
                 },
                 "version": detected_version
+
             }
 
             api_response = requests.post(
@@ -1096,57 +1155,193 @@ def scan_known_cves(url):
             )
 
             if api_response.status_code != 200:
+
+                logger.warn(
+                    f"[CVE] API retornou "
+                    f"{api_response.status_code}"
+                )
+
                 continue
+
             data = api_response.json()
 
         except Exception as e:
+
             logger.warn(
-                f"[CVE] Erro ao consultar API OSV: {e}"
+                f"[CVE] Erro ao consultar "
+                f"API OSV: {e}"
             )
+
             continue
 
-        vulns = data.get("vulns", [])
+        vulns = data.get(
+            "vulns",
+            []
+        )
+
         if not vulns:
             continue
 
         for vuln in vulns:
-            vuln_id = vuln.get("id", "UNKNOWN")
+            vuln_id = vuln.get(
+                "id",
+                "UNKNOWN"
+            )
+
             summary = vuln.get(
                 "summary",
-                "Sem descrição"
+                "Sem resumo"
+            )
+
+            details = vuln.get(
+                "details",
+                "Sem descrição detalhada"
+            )
+
+            aliases = vuln.get(
+                "aliases",
+                []
+            )
+
+            published = vuln.get(
+                "published",
+                "UNKNOWN"
+            )
+
+            modified = vuln.get(
+                "modified",
+                "UNKNOWN"
             )
 
             severity = "UNKNOWN"
-            severity_data = vuln.get("severity", [])
+
+            severity_data = vuln.get(
+                "severity",
+                []
+            )
 
             if severity_data:
+
                 severity = severity_data[0].get(
                     "score",
                     "UNKNOWN"
                 )
 
-            affected_ranges = []
-            affected = vuln.get("affected", [])
+            references = []
+
+            refs = vuln.get(
+                "references",
+                []
+            )
+            for ref in refs:
+
+                ref_type = ref.get(
+                    "type",
+                    "UNKNOWN"
+                )
+
+                ref_url = ref.get(
+                    "url",
+                    ""
+                )
+
+                references.append({
+                    "type": ref_type,
+                    "url": ref_url
+
+                })
+
+            affected_versions = []
+            affected = vuln.get(
+                "affected",
+                []
+            )
 
             for item in affected:
-                ranges = item.get("ranges", [])
+                ranges = item.get(
+                    "ranges",
+                    []
+                )
 
                 for r in ranges:
-                    events = r.get("events", [])
-                    affected_ranges.extend(events)
+                    events = r.get(
+                        "events",
+                        []
+                    )
+
+                    for event in events:
+                        affected_versions.append(
+                            event
+                        )
+
+            cwe_patterns = re.findall(
+                r"CWE-\d+",
+                details,
+                re.IGNORECASE
+            )
+
+            exploitability = "UNKNOWN"
+            details_lower = details.lower()
+
+            if (
+                "remote code execution"
+                in details_lower
+            ):
+                exploitability = "CRITICAL"
+
+            elif "xss" in details_lower:
+                exploitability = "HIGH"
+
+            elif "csrf" in details_lower:
+                exploitability = "MEDIUM"
+
+            elif "dos" in details_lower:
+                exploitability = "MEDIUM"
+
+            remediation = (
+                "Atualizar componente "
+                "para versão segura "
+                "recomendada pelo fornecedor"
+            )
 
             vulnerabilities.append({
                 "technology": tech,
+
                 "version": detected_version,
+
                 "cve": vuln_id,
+
                 "summary": summary,
+
+                "details": details,
+
                 "severity": severity,
-                "source": component["source"],
-                "ranges": affected_ranges
+
+                "aliases": aliases,
+
+                "published": published,
+
+                "modified": modified,
+
+                "references": references,
+
+                "affected_versions": affected_versions,
+
+                "cwe": cwe_patterns,
+
+                "exploitability": exploitability,
+
+                "remediation": remediation,
+
+                "source": component["source"]
             })
 
     if detected_components:
-        logger.info("[CVE] COMPONENTES DETECTADOS:")
+
+        logger.info(
+            "[CVE] COMPONENTES DETECTADOS:"
+        )
+
         for comp in detected_components:
             logger.info(
                 f"{comp['technology']} "
@@ -1155,23 +1350,54 @@ def scan_known_cves(url):
             )
 
     if vulnerabilities:
-        logger.warn("[CVE] VULNERABILIDADES ENCONTRADAS:")
+        logger.warn(
+            "[CVE] VULNERABILIDADES ENCONTRADAS:"
+        )
+
         for vuln in vulnerabilities:
             logger.warn(
                 f"""
-[CVE]
-Tecnologia : {vuln['technology']}
-Versão     : {vuln['version']}
-CVE        : {vuln['cve']}
-Severity   : {vuln['severity']}
-Resumo     : {vuln['summary']}
-Source     : {vuln['source']}
+================ CVE DETECTADA ================
+
+Tecnologia       : {vuln['technology']}
+Versão           : {vuln['version']}
+
+CVE              : {vuln['cve']}
+Aliases          : {vuln['aliases']}
+
+Severity         : {vuln['severity']}
+Exploitabilidade : {vuln['exploitability']}
+
+Publicada em     : {vuln['published']}
+Atualizada em    : {vuln['modified']}
+
+Resumo:
+{vuln['summary']}
+Descrição:
+{vuln['details'][:1500]}
+CWEs:
+{vuln['cwe']}
+Versões Afetadas:
+{vuln['affected_versions']}
+Correção:
+{vuln['remediation']}
+Origem:
+{vuln['source']}
+Referências:
+{vuln['references']}
+================================================
 """
             )
         raise AssertionError(
-            f"[CVE] {len(vulnerabilities)} vulnerabilidades encontradas"
+            f"[CVE] "
+            f"{len(vulnerabilities)} "
+            f"vulnerabilidades encontradas"
         )
-    logger.info("[CVE] Nenhuma CVE detectada")
+
+    logger.info(
+        "[CVE] Nenhuma CVE detectada"
+    )
+
     return True
 
 @keyword(name='Test SSRF External Callback')
